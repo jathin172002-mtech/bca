@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novotel Restaurant</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f8f8f8;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #333;
+            padding: 15px 20px;
+            color: white;
+        }
+
+        header nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+            font-size: 18px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            background: url('hero.jpg') no-repeat center/cover;
+            color: white;
+        }
+
+        .books-section {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .books-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .book-card {
+            background: white;
+            width: 250px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .book-card img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        button {
+            background: #ff6600;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            margin-top: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        button:hover {
+            background: #e45b00;
+        }
+
+        .price {
+            font-weight: bold;
+            color: green;
+        }
+
+        /* Cart Count Badge */
+        .cart {
+            font-size: 20px;
+            background: white;
+            color: black;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+    </style>
+
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <h1 class="logo">Novotel</h1>
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Menu</a>
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+
+            <!-- Cart display -->
+            <span class="cart">?? Cart: <span id="cartCount">0</span></span>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h2>Delicious Indian Cuisine</h2>
+        <p>Enjoy authentic Indian flavors at Novotel.</p>
+        <button>Order Now</button>
+    </section>
+
+    <!-- Featured Dishes -->
+    <section class="books-section">
+        <h2>Popular Indian Dishes</h2>
+
+        <div class="books-container">
+
+            <div class="book-card">
+                <img src="dish1.jpg" alt="Dish 1">
+                <h3>Butter Chicken</h3>
+                <p>Rich, creamy North Indian curry.</p>
+                <p class="price">?299</p>
+                <button onclick="addToCart('Butter Chicken',299)">Add to Cart</button>
+            </div>
+
+            <div class="book-card">
+                <img src="dish2.jpg" alt="Dish 2">
+                <h3>Masala Dosa</h3>
+                <p>Crispy dosa with spicy potato filling.</p>
+                <p class="price">?199</p>
+                <button onclick="addToCart('Masala Dosa',199)">Add to Cart</button>
+            </div>
+
+            <div class="book-card">
+                <img src="dish3.jpg" alt="Dish 3">
+                <h3>Paneer Tikka</h3>
+                <p>Spiced grilled cottage cheese cubes.</p>
+                <p class="price">?249</p>
+                <button onclick="addToCart('Paneer Tikka',249)">Add to Cart</button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- JavaScript for Add to Cart -->
+    <script>
+        let cartCount = 0;
+
+        function addToCart(item, price) {
+            cartCount++;
+            document.getElementById("cartCount").innerText = cartCount;
+
+            alert(item + " added to cart!");
+        }
+    </script>
+
+</body>
+</html>

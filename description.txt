@@ -1,0 +1,19 @@
+		Restaurant menu project(short description)
+
+
+
+-> This project focuses on creating a stylish and responsive landing page for a restaurant.
+
+
+-> It features a hero banner, menu highlights, chef specials, and a clear “Reserve a Table” button.
+
+
+-> The design uses bold typography, large food images, and clean spacing for a professional look.
+
+
+-> Flexbox/grid layouts ensure the page adjusts well on both phones and desktops.
+-> 
+
+It teaches important concepts like navigation bars, hero sections, card-style menu blocks, and basic form design.
+
+The project is perfect for practicing mobile-first design and can later be upgraded with JavaScript interactions.

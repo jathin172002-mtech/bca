@@ -1,0 +1,174 @@
+/* style.css - for the Novotel restaurant page */
+
+/* Basic reset */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  color: #222;
+  background: #faf8f6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* Header / Navigation */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 6%;
+  background: linear-gradient(90deg, #ffffff, #fff7f0);
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 700;
+  color: #b33a17; /* warm restaurant color */
+  letter-spacing: 0.4px;
+}
+
+header nav a {
+  margin-left: 18px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 600;
+  transition: color .18s ease, transform .18s ease;
+}
+
+header nav a:hover {
+  color: #b33a17;
+  transform: translateY(-2px);
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 60px 6% 40px;
+  background: linear-gradient(180deg, #fff7f0 0%, rgba(255,247,240,0.6) 100%);
+}
+
+.hero h2 {
+  font-size: 34px;
+  margin-bottom: 12px;
+  color: #3a2a20;
+}
+
+.hero p {
+  max-width: 760px;
+  margin: 0 auto 18px;
+  color: #5a4b44;
+}
+
+.hero button {
+  background: #b33a17;
+  color: #fff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(179,58,23,0.18);
+  transition: transform .16s ease, box-shadow .16s ease;
+}
+
+.hero button:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(179,58,23,0.20); }
+
+/* Section title */
+.books-section {
+  padding: 36px 6%;
+}
+
+.books-section h2 {
+  font-size: 26px;
+  margin-bottom: 18px;
+  color: #3a2a20;
+}
+
+/* Cards grid */
+.books-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+/* Card */
+.book-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(30,30,30,0.06);
+  transition: transform .18s ease, box-shadow .18s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.book-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 48px rgba(30,30,30,0.10);
+}
+
+.book-card img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  background: #f3efe9; /* placeholder bg if image missing */
+}
+
+/* Text inside card */
+.book-card h3 {
+  font-size: 18px;
+  margin-bottom: 6px;
+  color: #2e261f;
+}
+
+.book-card p {
+  color: #5a4b44;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+/* Price and buttons */
+.price {
+  font-weight: 800;
+  margin: 6px 0 12px;
+  font-size: 16px;
+  color: #b33a17;
+}
+
+.book-card button {
+  margin-top: auto; /* pushes button to bottom */
+  background: transparent;
+  border: 2px solid #b33a17;
+  color: #b33a17;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background .12s ease, color .12s ease, transform .12s ease;
+}
+
+.book-card button:hover {
+  background: #b33a17;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .hero h2 { font-size: 24px; }
+  .hero { padding: 36px 4% 26px; }
+  .book-card img { height: 140px; }
+  header { padding: 12px 4%; }
+}

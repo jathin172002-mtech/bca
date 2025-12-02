@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Novotel — Menu & Cart</title>
+
+  <style>
+    :root{
+      --accent:#ff6600;
+      --muted:#666;
+      --card-bg:#fff;
+      --page-bg:#f5f5f7;
+      --shadow: 0 6px 20px rgba(0,0,0,0.08);
+      --br:12px;
+      font-family: Inter, system-ui, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--page-bg);color:#222;line-height:1.4}
+    header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#222;color:#fff}
+    .logo{font-weight:700;font-size:20px}
+    nav a{color:#ddd;text-decoration:none;margin-right:14px}
+    .cart-badge{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#222;padding:6px 12px;border-radius:999px;font-weight:600}
+    .container{max-width:1100px;margin:28px auto;padding:0 18px}
+    .hero{background:linear-gradient(90deg, rgba(255,102,0,0.15), rgba(255,102,0,0.05));border-radius:16px;padding:34px;margin-bottom:24px;display:flex;gap:20px;align-items:center}
+    .hero h2{margin:0;font-size:28px}
+    .products{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+
+    .card{background:var(--card-bg);padding:14px;border-radius:var(--br);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:stretch;gap:10px}
+    .card img{width:100%;height:150px;object-fit:cover;border-radius:10px}
+    .card h3{margin:0;font-size:18px}
+    .price{font-weight:700;color:green}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:auto}
+    .qty-input{width:68px;padding:6px;border-radius:8px;border:1px solid #ddd;font-weight:600}
+    button{background:var(--accent);color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#eee;color:#222}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* Cart drawer */
+    .cart-drawer{position:fixed;right:18px;top:82px;width:360px;max-height:75vh;background:#fff;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,0.25);overflow:auto;transform:translateY(20px);opacity:0;visibility:hidden;transition:opacity .18s,transform .18s,visibility .18s}
+    .cart-drawer.open{transform:translateY(0);opacity:1;visibility:visible}
+    .cart-header{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #f0f0f0}
+    .cart-list{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+    .cart-item{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .cart-item h4{margin:0;font-size:15px}
+    .cart-item .meta{font-size:13px;color:var(--muted)}
+    .item-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+    .cart-footer{padding:12px 14px;border-top:1px solid #f0f0f0;display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;justify-content:space-between;align-items:center}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* invoice button */
+    .btn-link{background:#fff;color:var(--accent);border:1px solid var(--accent);padding:8px 12px;border-radius:8px}
+
+    /* responsive */
+    @media (max-width:640px){
+      .cart-drawer{right:8px;left:8px;width:auto}
+      header{padding:12px}
+      .hero{flex-direction:column;align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Novotel</div>
+
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Menu</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+
+      <button id="openCartBtn" class="cart-badge" title="Open cart">
+        ?? <span id="cartCount">0</span> • <span id="cartTotalLabel">?0</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h2>Delicious Indian Cuisine</h2>
+        <p class="small">Choose items, set how many pieces, edit the cart, and generate a printable invoice.</p>
+      </div>
+      <div style="margin-left:auto">
+        <button id="generateInvoiceTop" class="btn-link">Generate Invoice</button>
+      </div>
+    </section>
+
+    <section>
+      <h3 style="margin-bottom:12px">Popular Indian Dishes</h3>
+      <div class="products" id="productsGrid">
+        <!-- Product cards will be inserted here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Cart drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+    <div class="cart-header">
+      <strong>Cart</strong>
+      <div>
+        <span class="muted" id="drawerItemCount">0 items</span>
+        <button id="closeCartBtn" class="btn-link" style="margin-left:8px">Close</button>
+      </div>
+    </div>
+
+    <div class="cart-list" id="cartList">
+      <!-- items -->
+    </div>
+
+    <div class="cart-footer">
+      <div class="row"><div class="muted">Subtotal</div><div id="subtotalLabel">?0</div></div>
+      <div class="row"><div class="muted">Tax (5%)</div><div id="taxLabel">?0</div></div>
+      <div class="row" style="font-weight:800;font-size:18px"><div>Total</div><div id="totalLabel">?0</div></div>
+
+      <div style="display:flex;gap:8px;">
+        <button id="generateInvoiceBtn" style="flex:1">Generate Invoice</button>
+        <button id="clearCartBtn" class="secondary" style="flex:1">Clear Cart</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // --- Products data (you can add more or fetch from server) ---
+    const PRODUCTS = [
+      { id: 'butter_chicken', name: 'Butter Chicken', price: 299, img: 'dish1.jpg', desc: 'Rich, creamy North Indian curry.' },
+      { id: 'masala_dosa', name: 'Masala Dosa', price: 199, img: 'dish2.jpg', desc: 'Crispy dosa with spicy potato filling.' },
+      { id: 'paneer_tikka', name: 'Paneer Tikka', price: 249, img: 'dish3.jpg', desc: 'Spiced grilled cottage cheese cubes.' }
+    ];
+
+    // --- Utilities ---
+    const currency = n => '?' + Number(n).toFixed(2);
+
+    // Local storage key
+    const STORAGE_KEY = 'novotelCart_v1';
+
+    // --- Cart state & helpers ---
+    let cart = loadCart();
+
+    function loadCart(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return {};
+        return JSON.parse(raw);
+      }catch(e){ console.warn('Could not parse cart', e); return {}; }
+    }
+
+    function saveCart(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+      renderCartSummary();
+    }
+
+    function cartCountItems(){
+      return Object.values(cart).reduce((s,it)=>s + Number(it.qty), 0);
+    }
+
+    function cartSubtotal(){
+      return Object.values(cart).reduce((s,it)=>s + (Number(it.qty) * Number(it.price)), 0);
+    }
+
+    function addToCart(productId, qty){
+      qty = Number(qty) || 1;
+      const product = PRODUCTS.find(p=>p.id===productId);
+      if(!product) return;
+      if(cart[productId]){
+        cart[productId].qty = Number(cart[productId].qty) + qty;
+      } else {
+        cart[productId] = {
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          img: product.img,
+          qty: qty
+        };
+      }
+      saveCart();
+      showToast(`${product.name} × ${qty} added to cart`);
+    }
+
+    function updateCartItem(productId, qty){
+      qty = Number(qty);
+      if(qty <= 0){
+        removeCartItem(productId);
+        return;
+      }
+      if(cart[productId]){
+        cart[productId].qty = qty;
+      }
+      saveCart();
+    }
+
+    function removeCartItem(productId){
+      if(cart[productId]) delete cart[productId];
+      saveCart();
+    }
+
+    function clearCart(){
+      cart = {};
+      saveCart();
+    }
+
+    // --- Render products ---
+    const productsGrid = document.getElementById('productsGrid');
+    function renderProducts(){
+      productsGrid.innerHTML = '';
+      for(const p of PRODUCTS){
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${p.img}" alt="${escapeHtml(p.name)}" onerror="this.style.objectFit='cover';this.src='https://via.placeholder.com/300x180?text=${encodeURIComponent(p.name)}'">
+          <h3>${escapeHtml(p.name)}</h3>
+          <div class="small">${escapeHtml(p.desc)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="price">${currency(p.price)}</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="number" min="1" value="1" class="qty-input" id="qty_${p.id}">
+              <button data-action="add" data-id="${p.id}">Add to Cart</button>
+            </div>
+          </div>
+        `;
+        productsGrid.appendChild(card);
+      }
+    }
+
+    // --- Render cart drawer ---
+    const cartDrawer = document.getElementById('cartDrawer');
+    const cartList = document.getElementById('cartList');
+    const cartCountSpan = document.getElementById('cartCount');
+    const cartTotalLabel = document.getElementById('cartTotalLabel');
+    const subtotalLabel = document.getElementById('subtotalLabel');
+    const taxLabel = document.getElementById('taxLabel');
+    const totalLabel = document.getElementById('totalLabel');
+    const drawerItemCount = document.getElementById('drawerItemCount');
+
+    function renderCartSummary(){
+      const items = cartCountItems();
+      const subtotal = cartSubtotal();
+      const tax = +(subtotal * 0.05); // 5% tax
+      const total = subtotal + tax;
+
+      cartCountSpan.textContent = items;
+      cartTotalLabel.textContent = currency(total);
+      subtotalLabel.textContent = currency(subtotal);
+      taxLabel.textContent = currency(tax);
+      totalLabel.textContent = currency(total);
+      drawerItemCount.textContent = `${items} item${items!==1?'s':''}`;
+
+      renderCartList();
+    }
+
+    function renderCartList(){
+      cartList.innerHTML = '';
+      const ids = Object.keys(cart);
+      if(ids.length === 0){
+        cartList.innerHTML = `<div style="padding:18px;text-align:center;color:${'#777'}">Your cart is empty.</div>`;
+        return;
+      }
+
+      for(const id of ids){
+        const it = cart[id];
+        const row = document.createElement('div');
+        row.className = 'cart-item';
+        row.innerHTML = `
+          <img src="${it.img}" alt="${escapeHtml(it.name)}" onerror="this.src='https://via.placeholder.com/64?text=No+img'">
+          <div>
+            <h4>${escapeHtml(it.name)}</h4>
+            <div class="meta">Unit: ${currency(it.price)} • Subtotal: ${currency(it.price * it.qty)}</div>
+            <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+              <input type="number" min="1" value="${it.qty}" class="qty-input" data-edit-id="${it.id}">
+              <button class="secondary" data-update-id="${it.id}">Update</button>
+            </div>
+          </div>
+
+          <div class="item-actions">
+            <div style="font-weight:700">${currency(it.price * it.qty)}</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">
+              <button style="background:#e74c3c" data-remove-id="${it.id}">Remove</button>
+            </div>
+          </div>
+        `;
+        cartList.appendChild(row);
+      }
+    }
+
+    // --- Events ---
+    document.addEventListener('click', (e) => {
+      const addBtn = e.target.closest('button[data-action="add"]');
+      if(addBtn){
+        const id = addBtn.dataset.id;
+        const qtyInput = document.getElementById('qty_' + id);
+        const qty = qtyInput ? Number(qtyInput.value) : 1;
+        if(qty <= 0){ showToast('Quantity must be at least 1'); return; }
+        addToCart(id, qty);
+        return;
+      }
+
+      const updateBtn = e.target.closest('button[data-update-id]');
+      if(updateBtn){
+        const id = updateBtn.dataset.updateId;
+        const qtyInput = cartList.querySelector(`input[data-edit-id="${id}"]`);
+        const qty = qtyInput ? Number(qtyInput.value) : 1;
+        if(qty <= 0){ showToast('Quantity must be at least 1'); return; }
+        updateCartItem(id, qty);
+        showToast('Cart updated');
+        return;
+      }
+
+      const removeBtn = e.target.closest('button[data-remove-id]');
+      if(removeBtn){
+        const id = removeBtn.dataset.removeId;
+        if(confirm('Remove this item from cart?')){
+          removeCartItem(id);
+          showToast('Item removed');
+        }
+        return;
+      }
+    });
+
+    // open / close drawer
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    openCartBtn.addEventListener('click', () => {
+      cartDrawer.classList.toggle('open');
+      cartDrawer.setAttribute('aria-hidden', cartDrawer.classList.contains('open') ? 'false' : 'true');
+      renderCartSummary();
+    });
+    closeCartBtn.addEventListener('click', () => {
+      cartDrawer.classList.remove('open');
+      cartDrawer.setAttribute('aria-hidden', 'true');
+    });
+
+    // Clear cart
+    document.getElementById('clearCartBtn').addEventListener('click', () => {
+      if(confirm('Clear the entire cart?')){
+        clearCart();
+        showToast('Cart cleared');
+      }
+    });
+
+    // Generate invoice (both top & drawer buttons)
+    document.getElementById('generateInvoiceBtn').addEventListener('click', generateInvoice);
+    document.getElementById('generateInvoiceTop').addEventListener('click', generateInvoice);
+
+    // --- Invoice / Print ---
+    function generateInvoice(){
+      const items = Object.values(cart);
+      if(items.length === 0){
+        alert('Cart is empty — please add items before generating an invoice.');
+        return;
+      }
+      const subtotal = cartSubtotal();
+      const tax = +(subtotal * 0.05);
+      const total = subtotal + tax;
+      const now = new Date();
+
+      // Build invoice HTML (simple)
+      const invoiceHtml = `
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Invoice — Novotel</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:28px}
+    .invoice-box{max-width:800px;margin:0 auto;border:1px solid #eee;padding:18px}
+    h1{margin:0 0 12px}
+    .meta{display:flex;justify-content:space-between;margin-bottom:16px}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+    tfoot td{font-weight:700}
+    .right{text-align:right}
+    .center{text-align:center}
+    .muted{color:#666;font-size:13px}
+    .print-note{margin-top:18px;color:#444}
+    @media print {
+      .no-print{display:none}
+      body{padding:0}
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-box">
+    <h1>Novotel</h1>
+    <div class="muted">Invoice generated: ${now.toLocaleString()}</div>
+    <div class="meta">
+      <div>
+        <div><strong>Billed To:</strong></div>
+        <div>Guest</div>
+      </div>
+      <div class="right">
+        <div><strong>Invoice #</strong> ${Math.floor(Math.random()*900000 + 100000)}</div>
+        <div class="muted">Thank you for your order!</div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>#</th><th>Item</th><th class="center">Qty</th><th class="right">Unit</th><th class="right">Total</th></tr>
+      </thead>
+      <tbody>
+        ${items.map((it, idx) => `
+          <tr>
+            <td>${idx+1}</td>
+            <td>${escapeHtml(it.name)}</td>
+            <td class="center">${Number(it.qty)}</td>
+            <td class="right">${currency(it.price)}</td>
+            <td class="right">${currency(it.price * it.qty)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="3"></td><td class="right muted">Subtotal</td><td class="right">${currency(subtotal)}</td></tr>
+        <tr><td colspan="3"></td><td class="right muted">Tax (5%)</td><td class="right">${currency(tax)}</td></tr>
+        <tr><td colspan="3"></td><td class="right">Total</td><td class="right">${currency(total)}</td></tr>
+      </tfoot>
+    </table>
+
+    <div class="print-note">
+      <div class="muted">This is a computer-generated invoice. Use your browser's Print dialog to print or save as PDF.</div>
+    </div>
+
+    <div style="margin-top:18px;display:flex;gap:8px">
+      <button onclick="window.print()" class="no-print">Print</button>
+      <button onclick="window.close()" class="no-print">Close</button>
+    </div>
+  </div>
+</body>
+</html>
+      `;
+
+      // open new window and write invoice content
+      const w = window.open('', '_blank', 'noopener,noreferrer');
+      if(!w){ // popup blocked
+        alert('Popup blocked. Allow popups for this site to open the invoice in a new window.');
+        return;
+      }
+      w.document.open();
+      w.document.write(invoiceHtml);
+      w.document.close();
+    }
+
+    // --- Toast ---
+    let toastTimer = null;
+    function showToast(msg){
+      let t = document.getElementById('___toastNovotel');
+      if(!t){
+        t = document.createElement('div');
+        t.id = '___toastNovotel';
+        t.style.position = 'fixed';
+        t.style.left = '50%';
+        t.style.bottom = '28px';
+        t.style.transform = 'translateX(-50%)';
+        t.style.background = '#222';
+        t.style.color = '#fff';
+        t.style.padding = '10px 14px';
+        t.style.borderRadius = '10px';
+        t.style.boxShadow = '0 8px 24px rgba(0,0,0,0.2)';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.opacity = '1';
+      if(toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=>{ t.style.opacity='0'; }, 2200);
+    }
+
+    // --- Small helpers ---
+    function escapeHtml(text){
+      if(!text && text !== 0) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // --- Init ---
+    renderProducts();
+    renderCartSummary();
+
+    // Save cart whenever user leaves page (optional)
+    window.addEventListener('beforeunload', saveCart);
+
+  </script>
+</body>
+</html>
